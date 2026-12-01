@@ -37,13 +37,13 @@ jobs:
         run: gradle --no-daemon --stacktrace --console=plain assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: NamelessCycle-v4.7.3-DEV-APK
+          name: NamelessCycle-v4.7.4-DEV-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
       - name: 發布 GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk NamelessCycle-v4.7.3-dev.apk
-          gh release view v4.7.3-dev >/dev/null 2>&1 || gh release create v4.7.3-dev --title '無名輪迴 v4.7.3 DEV' --notes '修正追逐戰選單限制、裂縫按鈕、翻頁音效與動畫，以及第二次逃亡上滑提示。'
-          gh release upload v4.7.3-dev NamelessCycle-v4.7.3-dev.apk --clobber
+          cp android/app/build/outputs/apk/debug/app-debug.apk NamelessCycle-v4.7.4-dev.apk
+          gh release view v4.7.4-dev >/dev/null 2>&1 || gh release create v4.7.4-dev --title '無名輪迴 v4.7.4 DEV' --notes '修正追逐戰選單限制、裂縫按鈕、翻頁音效與動畫，以及第二次逃亡上滑提示。'
+          gh release upload v4.7.4-dev NamelessCycle-v4.7.4-dev.apk --clobber
