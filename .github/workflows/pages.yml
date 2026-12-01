@@ -1,6 +1,5 @@
 name: Build Android DEV APK
-on:
-  workflow_dispatch:
+on: [workflow_dispatch]
 permissions:
   contents: write
 jobs:
@@ -15,24 +14,30 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: 保留固定 APK 簽章供後續更新
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: nameless-cycle-dev-debug-keystore-v1
       - name: 解壓 Android DEV 專案
         run: |
+          rm -rf android
           mkdir -p android
           unzip -oq NamelessCycle_Android_Project.zip -d android
           echo "sdk.dir=${ANDROID_HOME}" > android/local.properties
           test -f android/app/build.gradle
-      - name: 編譯 DEV APK
+      - name: 編譯 APK
         working-directory: android
         run: gradle --no-daemon assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: NamelessCycle-v4.3-DEV-APK
+          name: NamelessCycle-v4.6-DEV-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-      - name: 發布 DEV Release
+      - name: 發布 GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk NamelessCycle-v4.3-DEV.apk
-          gh release view v4.3-dev >/dev/null 2>&1 || gh release create v4.3-dev --title '無名輪迴 v4.3 DEV' --notes '全結局優先級重整＋全節點開發者版'
-          gh release upload v4.3-dev NamelessCycle-v4.3-DEV.apk --clobber
+          cp android/app/build/outputs/apk/debug/app-debug.apk NamelessCycle-v4.6-dev.apk
+          gh release view v4.6-dev >/dev/null 2>&1 || gh release create v4.6-dev --title '無名輪迴 v4.6 DEV' --notes 'Android API Bridge 修正版：不再依賴 127.0.0.1；保留 DEV 全節點與追逐戰專用 BGM。'
+          gh release upload v4.6-dev NamelessCycle-v4.6-dev.apk --clobber
